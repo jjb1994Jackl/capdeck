@@ -29,10 +29,13 @@ function forceStop(child: ChildProcessWithoutNullStreams) {
   if (!child.pid) return;
   try {
     if (process.platform !== 'win32') process.kill(-child.pid, 'SIGKILL');
-    else {
+    else if (child.exitCode === null && child.signalCode === null) {
       const kill = spawn('taskkill.exe', ['/pid', String(child.pid), '/t', '/f'], { windowsHide: true, stdio: 'ignore' });
-      kill.on('error', () => child.kill('SIGKILL'));
-      kill.on('exit', code => { if (code) child.kill('SIGKILL'); });
+      const killChild = () => {
+        if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
+      };
+      kill.on('error', killChild);
+      kill.on('exit', code => { if (code) killChild(); });
     }
   } catch { /* Already closed. */ }
 }
@@ -126,7 +129,7 @@ async function oneshot(child: ChildProcessWithoutNullStreams, turn: RequestTurn,
           if (bytes > 4 * 1024 * 1024) throw new Error('CLI JSON exceeded the size limit');
           json += text;
         } else turn.delta(text);
-      } catch { forceStop(child); reject(new Error('CLI output exceeded the size limit')); }
+      } catch { reject(new Error('CLI output exceeded the size limit')); }
     };
     child.on('error', () => reject(new Error('CLI process could not start')));
     child.stdout.on('error', () => reject(new Error('CLI output could not be read')));
@@ -161,16 +164,23 @@ async function run(entry: AcpEntry, settings: EngineConfig, turn: RequestTurn, t
   let child: ChildProcessWithoutNullStreams;
   try { child = spawn(file, expanded, { cwd: turn.cwd, env, detached: process.platform !== 'win32', windowsHide: true }); }
   catch { throw new Error('CLI process could not start'); }
+  const closed = new Promise<void>(resolve => child.once('close', () => resolve()));
+  let stopping = false;
+  const stop = () => {
+    if (stopping) return;
+    stopping = true;
+    forceStop(child);
+  };
   const rpc = entry.protocol === 'acp' ? new Rpc(child) : undefined;
   let cancelGrace: ReturnType<typeof setTimeout> | undefined;
   const cancel = () => {
     if (rpc?.session) {
       rpc.notify('session/cancel', { sessionId: rpc.session });
-      cancelGrace = setTimeout(() => { rpc.fail('ACP request cancelled'); forceStop(child); }, 250);
-    } else { rpc?.fail('ACP request cancelled'); forceStop(child); }
+      cancelGrace = setTimeout(() => { rpc.fail('ACP request cancelled'); stop(); }, 250);
+    } else { rpc?.fail('ACP request cancelled'); stop(); }
   };
   turn.signal.addEventListener('abort', cancel, { once: true });
-  const timer = setTimeout(() => { rpc?.fail('ACP request timed out'); forceStop(child); }, timeoutMs);
+  const timer = setTimeout(() => { rpc?.fail('ACP request timed out'); stop(); }, timeoutMs);
   try {
     if (!rpc) { await oneshot(child, turn, viaStdin ? prompt : undefined, entry.output); return undefined; }
     const ready = await rpc.call('initialize', { protocolVersion: 1, clientCapabilities: {}, clientInfo: { name: 'agent-control-center', version: '1' } });
@@ -189,7 +199,19 @@ async function run(entry: AcpEntry, settings: EngineConfig, turn: RequestTurn, t
     clearTimeout(timer);
     clearTimeout(cancelGrace);
     turn.signal.removeEventListener('abort', cancel);
-    forceStop(child);
+    stop();
+    // The process, not the taskkill launcher, must release its cwd and pipes.
+    let deadline: ReturnType<typeof setTimeout> | undefined;
+    const timedOut = new Promise<never>((_resolve, reject) => {
+      deadline = setTimeout(() => {
+        child.stdin.destroy();
+        child.stdout.destroy();
+        child.stderr.destroy();
+        reject(new Error('CLI process did not close after termination'));
+      }, 2500);
+    });
+    try { await Promise.race([closed, timedOut]); }
+    finally { clearTimeout(deadline); }
   }
 }
 

@@ -200,16 +200,25 @@ test('CLI handles repeated signals and exits within its deadline even when plugi
   fs.writeFileSync(path.join(dir, 'package.json'), '{"type":"module"}');
   const plugin = path.join(dir, 'stuck.plugin.js');
   fs.writeFileSync(plugin, 'export function setup() { return () => new Promise(() => {}); }');
-  const child = spawn(process.execPath, ['--import','tsx','src/server/server.ts'], {
+  // Windows child.kill() terminates the process without notifying its JS signal listeners.
+  // Use test-only IPC on Windows to exercise the same CLI shutdown handlers.
+  const windows = process.platform === 'win32';
+  const signalFixture = path.join(dir, 'signal.cjs');
+  if (windows) fs.writeFileSync(signalFixture, "process.on('message', signal => process.emit(signal, signal));");
+  const command = ['--import', 'tsx', ...(windows ? ['--require', signalFixture] : []), 'src/server/server.ts'];
+  const child = spawn(process.execPath, command, {
     env: {...process.env, PORT:'0', ACC_MANAGED:'', BRIDGE_PLUGIN_DIR:dir, BRIDGE_UPLOADS_DIR:dir, BRIDGE_EXPORTS_DIR:dir,
-      BRIDGE_SETTINGS_FILE:path.join(dir,'settings.json'), ACC_TASK_FILE:':memory:'}, stdio:['ignore','pipe','pipe'],
+      BRIDGE_SETTINGS_FILE:path.join(dir,'settings.json'), ACC_TASK_FILE:':memory:'}, stdio:['ignore','pipe','pipe','ipc'],
   });
   t.after(() => { if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL'); });
   let out = '', err = '';
+  assert.ok(child.stdout && child.stderr);
   child.stdout.on('data', chunk => { out += chunk; }); child.stderr.on('data', chunk => { err += chunk; });
-  const exited = once(child,'exit');
+  const exited = once(child,'close');
   await until(() => out.includes('/tasks.html'));
   const match = /127\.0\.0\.1:(\d+)\//.exec(out); assert.ok(match && +match[1]! !== 4100);
-  child.kill('SIGTERM'); await delay(20); child.kill('SIGINT');
+  if (windows) child.send('SIGTERM'); else child.kill('SIGTERM');
+  await delay(20);
+  if (windows) child.send('SIGINT'); else child.kill('SIGINT');
   assert.deepEqual(await exited, [1,null]); assert.match(err, /shutdown timed out/);
 });

@@ -20,6 +20,7 @@ for await (const line of createInterface({ input: process.stdin })) {
   if (msg.method === 'session/prompt') {
     const text = msg.params.prompt[0].text;
     appendFileSync(receipt, (process.env.ACC_CHILD_AGENT || '') + ':' + text + '\n');
+    appendFileSync(receipt + '.pid', String(process.pid) + '\n');
     if (text.endsWith('timeout')) continue;
     if (text.endsWith('cancel')) {
       send({ method:'session/update', params:{ sessionId:'native',update:{ sessionUpdate:'agent_message_chunk',content:{ text:'started' } } } });
@@ -70,6 +71,9 @@ test('ACP streams messages, refuses permission and persists the context across i
   const emitter = bridge.send(session.id,{ prompt:'first', attachments:[] });
   emitter.on('delta', delta => { if (delta.type === 'agent_message') seen.push(delta.text || ''); });
   await once(emitter,'completed');
+  const pid = Number(readFileSync(receipt + '.pid', 'utf8').trim());
+  assert.ok(Number.isInteger(pid) && pid > 1);
+  assert.throws(() => process.kill(pid, 0), { code: 'ESRCH' });
   assert.deepEqual(seen,['你好']);
   assert.notEqual(bridge.revision(session.id),before);
   const reopened = new AcpBridge(entry,{},dir);
