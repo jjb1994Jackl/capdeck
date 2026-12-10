@@ -1,32 +1,31 @@
-name: Bug report
-description: Something does not work, or stopped working after a desktop app update
+name: Bug report / 缺陷报告
+description: Report a reproducible CapDeck issue in English or Chinese. / 用中英文报告可复现问题。
+title: "[Bug]: "
 labels: [bug]
 body:
-  - type: dropdown
-    id: agent
+  - type: markdown
     attributes:
-      label: Agent
-      options: [Codex, Claude, Antigravity, All / not agent-specific]
-    validations:
-      required: true
+      value: |
+        Use synthetic chats and redact credentials, account details, and local paths.
+        请使用模拟会话，删除凭据、账号信息和本机路径。
+        For vulnerabilities, use [private reporting](https://github.com/jjb1994Jackl/capdeck/security).
   - type: input
-    id: versions
+    id: environment
     attributes:
-      label: Versions
-      description: Desktop app version, macOS version, Node.js version
-      placeholder: Claude 1.2.3, macOS 15.1, Node 22.16
+      label: Environment and versions / 环境与版本
+      description: CapDeck version or commit, OS, Node.js, and agent name/version if applicable.
+      placeholder: CapDeck v0.1.1, Linux, Node 22
     validations:
       required: true
   - type: textarea
-    id: what
+    id: reproduce
     attributes:
-      label: What happened
-      description: What you did, what the page showed, and what the desktop app showed
+      label: Steps to reproduce / 复现步骤
+      description: Include steps, expected behavior, and actual behavior. / 请给出步骤、预期和实际表现。
     validations:
       required: true
   - type: textarea
-    id: logs
+    id: evidence
     attributes:
-      label: Server output
-      description: Terminal output around that moment (AX_TRACE=1 npm start for Accessibility problems). Remove anything private; do not attach screenshots of real chats.
-      render: text
+      label: Redacted evidence / 脱敏证据
+      description: Share relevant error messages, sanitized logs, or screenshots of a synthetic chat.

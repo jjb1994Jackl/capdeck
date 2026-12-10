@@ -10,10 +10,12 @@ permissions:
 
 jobs:
   check:
-    # The macOS helper (Swift) is compiled by the tests that read it; macOS paths and tools.
+    name: macOS
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -23,17 +25,44 @@ jobs:
       - run: npm test
 
   windows:
-    # The same checks on Windows. The window helper (uia-driver.cs with each engine's flow) is
-    # compiled there with the csc.exe that ships with Windows and asked only `check`
-    # (test/core.test.ts); no desktop app is driven. test/platform.test.ts holds the rule that no
-    # flow sends input or moves a window itself.
+    name: Windows
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts
+      - run: npm run check
+      - run: npm test
+
+  linux:
+    name: Linux
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node scripts/release/audit-oss.mjs
+      - name: Require all tracked files to be audited
+        run: |
+          node --input-type=module <<'EOF'
+          import { execFileSync } from 'node:child_process';
+          import { requireCleanAudit } from './scripts/release/audit-oss.mjs';
+
+          const audited = new Set(requireCleanAudit().map(file => file.name));
+          const tracked = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' }).split('\0').filter(Boolean);
+          const outside = tracked.filter(name => !audited.has(name));
+          if (outside.length) throw new Error(`${outside.length} tracked file(s) are outside the OSS audit scope`);
+          EOF
+      - run: npm audit --audit-level=high
       - run: npm run check
       - run: npm test

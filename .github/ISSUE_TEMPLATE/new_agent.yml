@@ -1,0 +1,33 @@
+name: New agent integration / 新 Agent 接入
+description: Propose a desktop, ACP/CLI, or OpenAI-compatible integration. / 建议新增引擎或接入指南。
+body:
+  - type: dropdown
+    id: track
+    attributes:
+      label: Integration path / 接入通道
+      options:
+        - Native desktop adapter / 原生桌面适配器
+        - ACP or CLI / ACP 或 CLI
+        - OpenAI-compatible API / OpenAI 兼容 API
+        - Desktop integration guide / 国产桌面端接入规范
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Agent and official documentation / 引擎与官方文档
+      description: Name, supported OS, and official download or protocol documentation.
+    validations:
+      required: true
+  - type: textarea
+    id: capabilities
+    attributes:
+      label: Capabilities and evidence / 所需能力与依据
+      description: Include known version, protocol or endpoint, desired behavior, and known limitations. / 请提供版本、协议或端点、目标行为和已知限制。
+    validations:
+      required: true
+  - type: textarea
+    id: validation
+    attributes:
+      label: Verification plan / 验证计划
+      description: Describe safe mock or local checks. / 请说明可执行的 Mock 或本地验证，勿附真实会话或密钥。

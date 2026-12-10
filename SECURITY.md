@@ -1,18 +1,18 @@
-# Security
+# CapDeck security / 安全说明
 
-## What Agent Control Center has access to
+CapDeck is a local control plane. Local users and processes that can access the workbench can read its conversations and dispatch work through enabled agents. Keep access to the workbench and its runtime data under the intended local account.
 
-Agent Control Center is a local server that can read your desktop agents' chat history and send messages as you. Keep that in mind when deciding where to run it.
+## Security boundaries / 安全边界
 
-- **Loopback only, no login.** The server binds strictly to `127.0.0.1` and refuses requests whose `Host` is not `127.0.0.1`, `localhost`, or `[::1]`. It has no authentication: any local process or user who can reach the port can read your chats and drive your enabled agents. Do not forward or expose the port to a LAN or the public internet.
-- **Same-origin writes.** Requests that change state are refused when they carry a cross-origin `Origin` header.
-- **Scoped macOS Accessibility.** For desktop UI actions (such as Grok Bot chats or window controls), grant macOS Accessibility only to the dedicated **Agent Control Center Preview.app** bundle under `~/Applications`, rather than granting blanket permission to Terminal or Node.
-- **Credentials.** Agent Control Center does not extract or transmit other apps' private tokens to the browser. Legacy Grok Routine webhooks (if configured) and Claude Code's own sign-in are read from the macOS Keychain on the server only when needed and are never sent to the page or written to logs.
-- **Files & rendering.** File preview is restricted via real-path resolution to the active session's working directory and declared agent folders, with common secret files (`.env`, private keys, `.git/`) blocked. Uploads are served as downloads (`Content-Disposition: attachment`) rather than rendered inline, and remote images in Markdown replies are blocked.
-- **Local data hygiene.** Your SQLite task ledger, logs, and exports may contain private chat content; never attach them to public issues.
+- **Loopback and remote access / 回环与远程访问.** The server binds to `127.0.0.1`. Requests must use a local host name or an explicitly allowed host from a loopback proxy. For phone access, follow the [authenticated remote-access guide](skills/capdeck/references/remote-access.md) and keep the raw workbench port on loopback.
+- **Same-origin writes / 同源写请求.** State-changing API requests with an `Origin` header must match the request origin. This check runs alongside host validation.
+- **Local credentials / 本机凭据.** Provider and webhook secrets come from environment variables or a regular `.env` file owned by the current user, with mode `0600` on Unix. Use a user-only ACL on Windows. CapDeck's JSON configuration references credential sources and does not store plaintext keys. Existing native agents keep their own sign-in.
+- **Child process limits / 子进程限制.** ACP and CLI children receive `ACC_CHILD_AGENT=1` to block recursive CLI installation, remote setup, dispatch and approval decisions. This marker is a CapDeck guard. OS and engine permissions govern the child process itself.
+- **File isolation / 文件隔离.** File preview resolves real paths and restricts access to approved roots. Orchestration artifact responses use a sandboxed content security policy. Uploads are served as downloads, and remote images in Markdown replies are blocked.
+- **Desktop permissions and records / 桌面权限与记录.** Scope macOS Accessibility to the dedicated CapDeck launcher when installed. Store task databases, uploads, exports and logs locally. Keep them out of public reports, along with real chats, credentials and private paths.
 
-## Reporting a vulnerability
+## Reporting a vulnerability / 私密漏洞上报
 
-Please do not open a public issue for a security problem. Use GitHub's **Report a vulnerability** button under the repository's Security tab (private vulnerability reporting). Include what you found, how to reproduce it, and which release or commit you tested.
+Use **Report a vulnerability** under [CapDeck Security](https://github.com/jjb1994Jackl/capdeck/security) to send a private report. If the option is unavailable, contact a maintainer through a verified private channel before sharing any details. Keep security findings out of public issues.
 
-You should get a first reply within a week.
+请在 CapDeck 的 Security 页面选择 **Report a vulnerability** 私密提交。如果入口不可用，请通过已核实的私密渠道联系维护者，再提供细节。报告可用中文或英文，请附受影响的版本或提交、最小复现步骤和影响，并脱敏相关证据。
