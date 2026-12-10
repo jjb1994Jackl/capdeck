@@ -1,6 +1,6 @@
 {
   "name": "capdeck",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "CapDeck — Local-first multi-agent command center for native desktop, ACP CLI, and OpenAI-compatible engines.",
   "main": "dist/server/server.js",
   "scripts": {
@@ -37,12 +37,12 @@
     "@fontsource/inter": "5.2.5",
     "@highlightjs/cdn-assets": "11.11.1",
     "compression": "1.8.2",
-    "dompurify": "3.4.17",
+    "dompurify": "3.5.1",
     "express": "^5.3.0",
-    "katex": "0.16.47",
+    "katex": "0.19.1",
     "lucide": "0.468.0",
     "marked": "15.0.12",
-    "mermaid": "^11.17.2",
+    "mermaid": "^12.4.1",
     "multer": "^2.5.0"
   },
   "engines": {
