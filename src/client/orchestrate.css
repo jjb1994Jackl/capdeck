@@ -1,0 +1,276 @@
+@import './tasks.css';
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.15fr) minmax(242px, 1fr);
+  gap: 18px;
+  margin-top: 20px;
+  align-items: start;
+}
+.panel,
+.card,
+.empty,
+.chain {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  padding: 18px 20px;
+}
+.heading {
+  justify-content: space-between;
+  gap: 12px;
+}
+.heading span,
+.meta,
+.empty {
+  color: var(--muted);
+}
+.meta {
+  font-size: 12px;
+}
+.pill {
+  font-size: 13px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  color: var(--attention-text);
+  background: var(--attention-bg);
+}
+.heading span {
+  font-size: 12px;
+}
+.heading span.online {
+  color: var(--accent-text);
+}
+h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.card {
+  border-left: 4px solid var(--error-border);
+  margin-bottom: 9px;
+}
+.card p,
+.run p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 6px 0;
+}
+.actions,
+.buttons {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.actions {
+  margin-top: 12px;
+}
+main button,
+dialog button {
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--subtle);
+  padding: 6px 11px;
+  line-height: 1.4;
+}
+button:hover:not(:disabled) {
+  background: var(--hover);
+}
+button.primary {
+  background: var(--accent);
+  color: var(--ground);
+  font-weight: 650;
+  border-color: var(--accent);
+}
+button.primary:hover:not(:disabled) {
+  background: var(--accent);
+  filter: brightness(0.94);
+}
+button.link,
+.session-link {
+  font-size: 12px;
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+form {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+.formrow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 550;
+}
+input,
+textarea,
+select {
+  width: 100%;
+  padding: 8px 10px;
+  font: inherit;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--ground);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+textarea {
+  resize: vertical;
+}
+form button {
+  justify-self: end;
+}
+summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 13px;
+}
+details input {
+  margin-top: 7px;
+}
+.rule,
+.run {
+  border-top: 1px solid var(--rule);
+  padding: 12px 0;
+}
+.rule:first-child {
+  margin-top: 12px;
+}
+.rule .meta,
+.rule .buttons {
+  margin-top: 5px;
+}
+.chain + .chain {
+  margin-top: 8px;
+}
+.chain > .meta {
+  margin: 4px 0 8px;
+}
+.run:last-child,
+.rule:last-child {
+  padding-bottom: 0;
+}
+.run-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.run-head strong {
+  font-size: 13px;
+}
+.stage {
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--subtle);
+  font-size: 12px;
+}
+.art {
+  display: block;
+  max-width: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.thumb {
+  max-height: 120px;
+  max-width: 180px;
+  object-fit: contain;
+  display: block;
+}
+.card textarea {
+  margin-top: 8px;
+  max-width: 680px;
+}
+.card .buttons {
+  margin-top: 9px;
+}
+#feedback {
+  color: var(--accent-text);
+  padding: 7px 0;
+}
+.empty {
+  padding: 12px 16px;
+}
+.empty p {
+  margin: 0;
+}
+#inspect pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#inspect img {
+  max-width: 100%;
+  max-height: 65vh;
+}
+#details {
+  width: min(720px, 94vw);
+  max-height: 85vh;
+}
+#manual-run {
+  width: min(560px, 94vw);
+}
+#manual-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#manual-form label,
+#manual-mission,
+#manual-rule,
+#manual-note {
+  min-width: 0;
+  width: 100%;
+}
+.chain-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#manual-error {
+  color: var(--text);
+  border-left: 3px solid var(--error-border);
+  padding-left: 8px;
+}
+.log {
+  padding-left: 20px;
+}
+.log li {
+  margin: 7px 0;
+}
+.log time {
+  display: block;
+}
+@media (max-width: 780px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wrap {
+    padding: 0 16px;
+  }
+  .panel,
+  .card,
+  .chain {
+    padding: 15px;
+  }
+  .bar {
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .formrow {
+    grid-template-columns: 1fr;
+  }
+  .brand {
+    font-size: 13px;
+  }
+  nav {
+    gap: 13px;
+  }
+}

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="referrer" content="no-referrer" />
+    <script>
+      try {
+        const theme = localStorage.getItem('desktop-bridge:theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
+    <title>编排与批奏折 · Agent Control Center</title>
+    <link rel="icon" href="/assets/logo/favicon.svg" />
+    <script type="module" src="/orchestrate.ts"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <img src="/assets/logo/logo-64.png" width="32" height="32" alt="" />Agent Control Center
+        </div>
+        <nav aria-label="主要导航">
+          <a href="/tasks.html">总览</a><a href="/?workbench=1">工作台</a
+          ><a href="/orchestrate.html" aria-current="page">编排</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <h1>编排与批奏折</h1>
+        <span id="connection" role="status">连接中</span>
+      </div>
+      <p id="error" role="alert" hidden></p>
+      <p id="feedback" role="status" hidden></p>
+      <section aria-labelledby="inbox-heading">
+        <div class="toolbar">
+          <h2 id="inbox-heading">待你验收 <span id="count" class="pill">—</span></h2>
+        </div>
+        <div id="cards">正在读取审批卡片…</div>
+        <div id="native-approvals"></div>
+      </section>
+      <div class="layout">
+        <div>
+          <section class="panel compose" aria-labelledby="compose-heading">
+            <h2 id="compose-heading">一句话下达新任务</h2>
+            <form id="mission">
+              <div class="formrow">
+                <label
+                  >任务场景<select name="preset" required></select></label
+                ><label>任务标题（选填）<input name="title" maxlength="120" /></label>
+              </div>
+              <label
+                >任务需求<textarea
+                  name="instruction"
+                  rows="3"
+                  maxlength="2600"
+                  required
+                  placeholder="写明目标、交付物和验收要求"
+                ></textarea>
+              </label>
+              <details>
+                <summary>指定交付目录（选填）</summary>
+                <input name="targetDir" aria-label="交付目录" maxlength="400" placeholder="本机交付目录" />
+              </details>
+              <button id="submit-mission" class="primary">下达并自动接力</button>
+            </form>
+          </section>
+          <section aria-labelledby="pipeline-heading">
+            <div class="toolbar">
+              <h2 id="pipeline-heading">实时流水线进度</h2>
+              <button id="refresh" type="button">刷新</button>
+            </div>
+            <div id="pipeline"></div>
+          </section>
+        </div>
+        <aside>
+          <section class="panel">
+            <h2>定时与规则</h2>
+            <div id="rules"></div>
+          </section>
+        </aside>
+      </div>
+    </main>
+    <dialog id="details">
+      <div class="dialog-head">
+        <h2 id="dialog-title"></h2>
+        <button id="close" aria-label="关闭">关闭</button>
+      </div>
+      <div id="inspect"></div>
+    </dialog>
+    <dialog id="manual-run" aria-labelledby="manual-title">
+      <div class="dialog-head">
+        <h2 id="manual-title"></h2>
+        <button id="manual-close" type="button" aria-label="关闭派发">关闭</button>
+      </div>
+      <form id="manual-form">
+        <label
+          >执行阶段<select id="manual-rule" required></select></label
+        >
+        <label>已有任务<select id="manual-mission" required></select></label>
+        <label
+          >补充指令（选填）<textarea
+            id="manual-note"
+            rows="3"
+            maxlength="600"
+            placeholder="例如：请核对需求与已有产物，再执行下一步"
+          ></textarea>
+        </label>
+        <p id="manual-hint" class="meta"></p>
+        <p id="manual-error" role="alert" hidden></p>
+        <button id="manual-submit" class="primary" type="submit">立即派发继续</button>
+      </form>
+    </dialog>
+  </body>
+</html>

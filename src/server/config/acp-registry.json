@@ -1,0 +1,202 @@
+[
+  {
+    "id": "gemini-cli",
+    "layer": "global",
+    "label": "Gemini CLI",
+    "short": "GE",
+    "protocol": "acp",
+    "bin": "gemini",
+    "args": [
+      "--experimental-acp"
+    ],
+    "knownPaths": [
+      "~/.local/bin/gemini",
+      "~/.npm-global/bin/gemini"
+    ],
+    "loginHint": "Install and authenticate Gemini CLI using its official setup guide.",
+    "requiresArgs": false
+  },
+  {
+    "id": "opencode",
+    "layer": "global",
+    "label": "OpenCode",
+    "short": "OC",
+    "protocol": "acp",
+    "bin": "opencode",
+    "args": [
+      "acp"
+    ],
+    "knownPaths": [
+      "~/.local/bin/opencode",
+      "~/.npm-global/bin/opencode"
+    ],
+    "loginHint": "Install and authenticate OpenCode using its official setup guide.",
+    "requiresArgs": false
+  },
+  {
+    "id": "hermes",
+    "layer": "global",
+    "label": "Hermes",
+    "short": "HE",
+    "protocol": "acp",
+    "bin": "hermes",
+    "args": [
+      "acp"
+    ],
+    "knownPaths": [
+      "~/.local/bin/hermes",
+      "~/.npm-global/bin/hermes"
+    ],
+    "loginHint": "Install and authenticate Hermes using its official setup guide.",
+    "requiresArgs": false
+  },
+  {
+    "id": "grok-build",
+    "layer": "global",
+    "label": "Grok Build",
+    "short": "GB",
+    "protocol": "acp",
+    "bin": "grok",
+    "args": [
+      "agent",
+      "stdio"
+    ],
+    "knownPaths": [
+      "~/.local/bin/grok",
+      "~/.npm-global/bin/grok"
+    ],
+    "loginHint": "Install and authenticate Grok Build using its official setup guide.",
+    "requiresArgs": false
+  },
+  {
+    "id": "qwen-code",
+    "layer": "cn",
+    "label": "Qwen Code",
+    "short": "QW",
+    "protocol": "acp",
+    "bin": "qwen",
+    "args": [
+      "--acp"
+    ],
+    "knownPaths": [
+      "~/.local/bin/qwen",
+      "~/.npm-global/bin/qwen"
+    ],
+    "loginHint": "Install and authenticate Qwen Code using its official setup guide.",
+    "requiresArgs": false
+  },
+  {
+    "id": "kimi-code",
+    "layer": "cn",
+    "label": "Kimi Code",
+    "short": "KI",
+    "protocol": "acp",
+    "bin": "kimi",
+    "args": [
+      "acp"
+    ],
+    "knownPaths": [
+      "~/.local/bin/kimi",
+      "~/.npm-global/bin/kimi"
+    ],
+    "loginHint": "Install and authenticate Kimi Code using its official setup guide.",
+    "requiresArgs": false
+  },
+  {
+    "id": "deepseek-harness",
+    "layer": "cn",
+    "label": "DeepSeek Harness",
+    "short": "DS",
+    "protocol": "acp",
+    "bin": "dsh",
+    "args": [
+      "--profile",
+      "acp"
+    ],
+    "knownPaths": [
+      "~/.local/bin/dsh",
+      "~/.npm-global/bin/dsh"
+    ],
+    "loginHint": "Install and authenticate DeepSeek Harness using its official setup guide.",
+    "requiresArgs": false
+  },
+  {
+    "id": "codebuddy",
+    "layer": "cn",
+    "label": "CodeBuddy",
+    "short": "CB",
+    "protocol": "acp",
+    "bin": "codebuddy",
+    "args": [
+      "--acp"
+    ],
+    "knownPaths": [
+      "~/.local/bin/codebuddy",
+      "~/.npm-global/bin/codebuddy"
+    ],
+    "loginHint": "Install and authenticate CodeBuddy using its official setup guide.",
+    "requiresArgs": false
+  },
+  {
+    "id": "minimax-code",
+    "layer": "cn",
+    "label": "MiniMax Code",
+    "short": "MM",
+    "protocol": "acp",
+    "bin": "mcode",
+    "args": [
+      "acp"
+    ],
+    "knownPaths": [
+      "~/.local/bin/mcode",
+      "~/.npm-global/bin/mcode"
+    ],
+    "loginHint": "Install and authenticate MiniMax Code using its official setup guide.",
+    "requiresArgs": false
+  },
+  {
+    "id": "zcode",
+    "layer": "cn",
+    "label": "ZCode",
+    "short": "ZC",
+    "protocol": "cli-oneshot",
+    "bin": "zcode",
+    "args": [
+      "--prompt",
+      "{prompt}",
+      "--mode",
+      "plan",
+      "--json",
+      "--no-color"
+    ],
+    "knownPaths": [
+      "~/.local/bin/zcode",
+      "~/.npm-global/bin/zcode"
+    ],
+    "loginHint": "Install and authenticate ZCode using its official setup guide.",
+    "requiresArgs": false,
+    "output": "json-response"
+  },
+  {
+    "id": "openclaw",
+    "layer": "cn",
+    "label": "OpenClaw",
+    "short": "CL",
+    "protocol": "cli-oneshot",
+    "bin": "openclaw",
+    "args": [
+      "agent",
+      "--local",
+      "--session-id",
+      "{sessionId}",
+      "--message-file",
+      "-"
+    ],
+    "knownPaths": [
+      "~/.local/bin/openclaw",
+      "~/.npm-global/bin/openclaw"
+    ],
+    "loginHint": "Install and authenticate OpenClaw using its official setup guide.",
+    "requiresArgs": false
+  }
+]

@@ -1,0 +1,101 @@
+[
+  {
+    "id": "api-openai",
+    "layer": "global",
+    "label": "OpenAI",
+    "baseUrl": "https://api.openai.com/v1",
+    "keyEnv": "OPENAI_API_KEY",
+    "models": [
+      "gpt-4.1-mini"
+    ]
+  },
+  {
+    "id": "api-openrouter",
+    "layer": "global",
+    "label": "OpenRouter",
+    "baseUrl": "https://openrouter.ai/api/v1",
+    "keyEnv": "OPENROUTER_API_KEY",
+    "models": [
+      "openai/gpt-4o-mini"
+    ]
+  },
+  {
+    "id": "api-ollama",
+    "layer": "shared",
+    "label": "Ollama",
+    "baseUrl": "http://127.0.0.1:11434/v1",
+    "keyEnv": "",
+    "models": [
+      "qwen2.5"
+    ]
+  },
+  {
+    "id": "api-deepseek",
+    "layer": "cn",
+    "label": "DeepSeek",
+    "baseUrl": "https://api.deepseek.com/v1",
+    "keyEnv": "DEEPSEEK_API_KEY",
+    "models": [
+      "deepseek-chat",
+      "deepseek-reasoner"
+    ]
+  },
+  {
+    "id": "api-dashscope",
+    "layer": "cn",
+    "label": "DashScope",
+    "baseUrl": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+    "keyEnv": "DASHSCOPE_API_KEY",
+    "models": [
+      "qwen-plus"
+    ]
+  },
+  {
+    "id": "api-bigmodel",
+    "layer": "cn",
+    "label": "BigModel",
+    "baseUrl": "https://open.bigmodel.cn/api/paas/v4",
+    "keyEnv": "BIGMODEL_API_KEY",
+    "models": [
+      "glm-4-flash"
+    ]
+  },
+  {
+    "id": "api-moonshot",
+    "layer": "cn",
+    "label": "Moonshot Kimi",
+    "baseUrl": "https://api.moonshot.cn/v1",
+    "keyEnv": "MOONSHOT_API_KEY",
+    "models": [
+      "moonshot-v1-8k"
+    ]
+  },
+  {
+    "id": "api-volcengine",
+    "layer": "cn",
+    "label": "Volcengine Ark",
+    "baseUrl": "https://ark.cn-beijing.volces.com/api/v3",
+    "keyEnv": "ARK_API_KEY",
+    "models": []
+  },
+  {
+    "id": "api-minimax",
+    "layer": "cn",
+    "label": "MiniMax",
+    "baseUrl": "https://api.minimaxi.com/v1",
+    "keyEnv": "MINIMAX_API_KEY",
+    "models": [
+      "MiniMax-M2.5"
+    ]
+  },
+  {
+    "id": "api-siliconflow",
+    "layer": "cn",
+    "label": "SiliconFlow",
+    "baseUrl": "https://api.siliconflow.cn/v1",
+    "keyEnv": "SILICONFLOW_API_KEY",
+    "models": [
+      "deepseek-ai/DeepSeek-V3"
+    ]
+  }
+]

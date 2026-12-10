@@ -1,0 +1,14 @@
+# Add this hostname to a deny-by-default Cloudflare Access application before enabling ingress.
+# Use a named tunnel. Set its UUID and credentials-file locally.
+tunnel: TUNNEL_UUID
+credentials-file: /etc/cloudflared/TUNNEL_UUID.json
+ingress:
+  - hostname: {{HOST}}
+    service: http://127.0.0.1:{{PORT}}
+    originRequest:
+      access:
+        required: true
+        teamName: "{{ACCESS_TEAM}}"
+        audTag:
+          - "{{ACCESS_AUD}}"
+  - service: http_status:404

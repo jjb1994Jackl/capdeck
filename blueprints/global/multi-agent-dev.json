@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "multi-agent-dev",
+  "title": "Multi-agent development",
+  "trigger": "mission.new",
+  "stages": [
+    {
+      "id": "plan",
+      "role": "planner",
+      "instruction": "Describe files, acceptance tests and rollback points.",
+      "deliverable": "plan.md",
+      "approval": true,
+      "dependsOn": []
+    },
+    {
+      "id": "implement",
+      "role": "developer",
+      "instruction": "Implement the approved plan and record test results.",
+      "deliverable": "implementation.md",
+      "approval": false,
+      "dependsOn": [
+        "plan"
+      ]
+    },
+    {
+      "id": "review",
+      "role": "reviewer",
+      "instruction": "Review the changes and reproduction steps.",
+      "deliverable": "review.md",
+      "approval": true,
+      "dependsOn": [
+        "implement"
+      ]
+    }
+  ]
+}

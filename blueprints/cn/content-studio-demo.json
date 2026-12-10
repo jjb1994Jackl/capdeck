@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "content-studio-demo",
+  "title": "内容工作室演示",
+  "trigger": "mission.new",
+  "stages": [
+    {
+      "id": "brief",
+      "role": "editor",
+      "instruction": "为通用主题确认读者、语气和交付规格。",
+      "deliverable": "brief.md",
+      "approval": true,
+      "dependsOn": []
+    },
+    {
+      "id": "design",
+      "role": "designer",
+      "instruction": "起草文案和配图，在本地渲染。",
+      "deliverable": "preview.png",
+      "approval": false,
+      "dependsOn": [
+        "brief"
+      ]
+    },
+    {
+      "id": "review",
+      "role": "reviewer",
+      "instruction": "对照规则检查文字和图像尺寸，提交人工确认。",
+      "deliverable": "review.md",
+      "approval": true,
+      "dependsOn": [
+        "design"
+      ]
+    }
+  ]
+}

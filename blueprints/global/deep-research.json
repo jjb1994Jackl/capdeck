@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "deep-research",
+  "title": "Deep research",
+  "trigger": "mission.new",
+  "stages": [
+    {
+      "id": "scope",
+      "role": "researcher",
+      "instruction": "Define the research question and selection criteria.",
+      "deliverable": "scope.md",
+      "approval": true,
+      "dependsOn": []
+    },
+    {
+      "id": "evidence",
+      "role": "researcher",
+      "instruction": "Gather and cite public primary sources.",
+      "deliverable": "evidence.md",
+      "approval": false,
+      "dependsOn": [
+        "scope"
+      ]
+    },
+    {
+      "id": "review",
+      "role": "reviewer",
+      "instruction": "Check evidence quality and resolve contradictions.",
+      "deliverable": "report.md",
+      "approval": true,
+      "dependsOn": [
+        "evidence"
+      ]
+    }
+  ]
+}
