@@ -1,10 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { grokTurns } from '../src/server/plugins/grok.plugin.js';
+import { readFileSync } from 'node:fs';
+import { grokTurns, setup as setupGrok } from '../src/server/plugins/grok.plugin.js';
 import { createApp } from '../src/server/server.js';
+import { DesktopAutomation } from '../src/server/core/desktop-automation.js';
 import { PluginHost } from '../src/server/core/plugin-host.js';
+import { GrokDesktop, grokDesktop } from '../src/server/services/grok-desktop.js';
 import { UnifiedSession } from '../src/server/types.js';
+import { get, parseJson } from '../src/shared/guards.js';
 
 test('Grok keeps group speakers distinct and identical prompts in separate turns', () => {
   const rows = [
@@ -28,6 +32,66 @@ test('Grok reply correlation survives a clipped history and a changed clock labe
   assert.ok(anchor?.startsWith('grok-msg-'));
   assert.equal(grokTurns([{...sent,stamp:' 10:38',author:'你'},response])[0]?.id, anchor);
   assert.ok(grokTurns([sent,response,sent]).every(t => !t.id.startsWith('grok-msg-')));
+});
+
+test('Grok only opts in to cold page recovery for catalog and chat reads', async t => {
+  const ax = new DesktopAutomation({ engine: 'grok' });
+  const commands = ['list-chats', 'grok-chat-read', 'grok-chat-peek'];
+  assert.deepEqual(get(parseJson(readFileSync(ax.profile, 'utf8')), 'pageWakeCommands'), commands);
+  const run = t.mock.method(DesktopAutomation.prototype, 'run', async (_args: string[]) => ({ ok: true }));
+  const desktop = new GrokDesktop();
+  for (const command of [...commands, 'warm', 'probe', 'grok-chat-send', 'grok-chat-stop']) {
+    await desktop.native([command]);
+  }
+  assert.deepEqual(run.mock.calls.map(c => c.arguments[0]), [
+    ...commands.map(command => [command, '--wake-page']),
+    ['warm'], ['probe'], ['grok-chat-send'], ['grok-chat-stop'],
+  ]);
+});
+
+test('Grok catalog and passive reads share one wake attempt per minute, including overlapping reads', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: 100_000 });
+  const run = t.mock.method(DesktopAutomation.prototype, 'run', async (args: string[]) =>
+    args[0] === 'grok-chat-peek' && args.includes('--wake-page')
+      ? { ok: false, code: 'page_empty', pageWakeAttempted: true }
+      : { ok: true });
+  const desktop = new GrokDesktop();
+  await Promise.all([desktop.native(['grok-chat-peek']), desktop.native(['list-chats'])]);
+  t.mock.timers.tick(59_999);
+  await desktop.native(['list-chats']);
+  await desktop.native(['grok-chat-read']);
+  await desktop.native(['grok-chat-peek']);
+  t.mock.timers.tick(1);
+  await desktop.native(['list-chats']);
+  assert.deepEqual(run.mock.calls.map(c => c.arguments[0]), [
+    ['grok-chat-peek', '--wake-page'], ['list-chats'], ['list-chats'],
+    ['grok-chat-read', '--wake-page'], ['grok-chat-peek'], ['list-chats', '--wake-page'],
+  ]);
+});
+
+test('Grok only spends the wake budget on an actual attempt, even when recovery succeeds', async t => {
+  const run = t.mock.method(DesktopAutomation.prototype, 'run', async (args: string[]) =>
+    args[0] === 'list-chats' ? { ok: true, pageWakeAttempted: true } : { ok: false, code: 'wrong_chat' });
+  const desktop = new GrokDesktop();
+  await desktop.native(['grok-chat-peek']);
+  await desktop.native(['list-chats']);
+  await desktop.native(['grok-chat-peek']);
+  assert.deepEqual(run.mock.calls.map(c => c.arguments[0]), [
+    ['grok-chat-peek', '--wake-page'], ['list-chats', '--wake-page'], ['grok-chat-peek'],
+  ]);
+});
+
+test('Grok renews desktop warmth from cached lists and session activity', async t => {
+  const warm = t.mock.method(DesktopAutomation.prototype, 'keepWarm', () => {});
+  const read = t.mock.method(grokDesktop, 'native', async (_args: string[]) => ({ ok: true, chats: ['Existing chat'] }));
+  const host = new PluginHost();
+  await setupGrok({ config: {}, registerEngine: engine => host.register(engine), registerAsset: () => {} });
+  const engine = host.get('grok');
+  assert.equal((await engine.list()).length, 1);
+  assert.equal((await engine.list()).length, 1);
+  assert.deepEqual(read.mock.calls.map(call => call.arguments[0]), [['list-chats']]);
+  engine.keepWarm?.();
+  assert.equal(warm.mock.callCount(), 3);
 });
 
 test('a native chat is explicitly activated on selection and user messages do not create fake runs', async () => {
@@ -73,7 +137,6 @@ test('a native chat is explicitly activated on selection and user messages do no
 
 test('grok macOS helper compiles cleanly with draft cleanup and group working-label support', async () => {
   if (process.platform !== 'darwin') return;
-  const { DesktopAutomation } = await import('../src/server/core/desktop-automation.js');
   const ax = new DesktopAutomation({ engine: 'grok', label: 'Grok Bot' });
   const bin = await ax.helper();
   assert.ok(bin && bin.length > 0, 'grok Swift helper compiled');

@@ -57,8 +57,29 @@ export class GrokDesktop {
   private readonly ax = new DesktopAutomation({ engine: 'grok', label: 'Grok Bot' });
   private lastUsage?: CheckedUsage;
   private readingUsage?: Promise<CheckedUsage>;
-  native(args: string[], input?: string) {
-    return this.ax.run(args, { timeout: 18000, ...(input === undefined ? {} : { input }) });
+  private passiveWakePending = false;
+  private nextPassiveWake = 0;
+
+  async native(args: string[], input?: string) {
+    const [command] = args;
+    // Catalog refreshes and event-stream polls can overlap. Reserve one passive recovery
+    // while the helper is queued. Explicitly opening a chat can always retry immediately.
+    const passive = command === 'list-chats' || command === 'grok-chat-peek';
+    const reserve = passive && !this.passiveWakePending && Date.now() >= this.nextPassiveWake;
+    const wake = reserve || command === 'grok-chat-read';
+    if (reserve) this.passiveWakePending = true;
+    try {
+      const result = await this.ax.run(wake ? [...args, '--wake-page'] : args, { timeout: 18000, ...(input === undefined ? {} : { input }) });
+      if (wake && (result['pageWakeAttempted'] === true || result.code === 'crashed')) {
+        this.nextPassiveWake = Date.now() + 60_000;
+      }
+      return result;
+    } finally {
+      if (reserve) this.passiveWakePending = false;
+    }
+  }
+  keepWarm(): void {
+    this.ax.keepWarm();
   }
   check() {
     return this.ax.check();

@@ -1,6 +1,7 @@
 {
   "name": "Grok Bot",
   "bundleId": "com.anysphere.sand",
+  "pageWakeCommands": ["list-chats", "grok-chat-read", "grok-chat-peek"],
   "refreshAnchors": ["grokComposer", "grokHistory", "grokUsagePane"],
   "weeklyLabels": ["每周用量", "weekly usage"],
   "resetWords": ["后重置", "resets "],
