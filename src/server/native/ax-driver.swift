@@ -43,6 +43,7 @@ import ApplicationServices
 // on its new-chat page (`--stay`, answering `stayed`) keeps the mode as well: the answer names the
 // person's own (`previousSpace`) and new-leave puts it back with their conversation.
 var beforeExit: (() -> String?)?
+var pageWakeAttempted = false
 var personSpace = ""
 let startedAt = Date()
 // Round trips to the desktop's process: what a command's time is mostly made of.
@@ -65,6 +66,7 @@ func out(_ input: [String: Any]) -> Never {
   if staying, input["stayed"] as? Bool == true, !personSpace.isEmpty { object["previousSpace"] = personSpace }
   else if let undo = beforeExit { beforeExit = nil; if let problem = undo() { object["restore"] = problem } }
   annotate(&object)
+  if pageWakeAttempted { object["pageWakeAttempted"] = true }
   object["ms"] = elapsed(); object["reads"] = reads
   trace("done \(object["ok"] as? Bool == false ? "failed: \(object["code"] ?? "")" : "ok")")
   let data = try! JSONSerialization.data(withJSONObject: object)
@@ -387,6 +389,30 @@ if let command = args.first, ["open-file", "show-session"].contains(command), wi
   switchOn()
 }
 
+// Some background Electron windows only build the page once asked to activate. This opt-in
+// recovery runs on a cold, visible main window, before any command can act on its controls.
+func wakeBackgroundPage(_ built: () -> Bool) {
+  guard !app.isActive, !app.isHidden, onScreen(), !CFEqual(root(), appRoot),
+        attr(root(), "AXMinimized") as? Bool != true,
+        let front = NSWorkspace.shared.frontmostApplication, front.processIdentifier != app.processIdentifier else { return }
+  pageWakeAttempted = true
+  trace("requesting activation for cold background page")
+  defer {
+    // Leave a different app alone if the person switched to it while the page was being read.
+    if NSWorkspace.shared.frontmostApplication?.processIdentifier == app.processIdentifier {
+      _ = front.activate(options: [])
+    }
+    stale()
+  }
+  _ = app.activate(options: [])
+  let until = Date(timeIntervalSinceNow: 1.8)
+  repeat {
+    usleep(100_000)
+    stale()
+    if built() { return }
+  } while Date() < until
+}
+
 // The page's tree is built some time after the accessibility switch is first set (seen on Codex
 // after it restarted: a window of six empty groups for about a second). Until it has, every
 // control would read as missing, so wait for it (up to three seconds) before anything looks.
@@ -401,6 +427,7 @@ do {
   func size(_ e: AXUIElement, _ depth: Int = 0) -> Int { depth > 12 ? 0 : 1 + (attr(e, "AXChildren") as? [AXUIElement] ?? []).reduce(0) { $0 + size($1, depth + 1) } }
   let anchors = settings("refreshAnchors")
   func built() -> Bool { anchors.isEmpty ? size(root()) >= 40 : anchors.contains { find($0) != nil } }
+  var mayWake = args.contains("--wake-page") && settings("pageWakeCommands").contains(args.first ?? "")
   // warm only looks: a page that is not there yet is reported, not waited for. A page that has not
   // started at all is given longer: the switch has only just been set, and a Chrome-based shell
   // turns its tree on a few seconds after it is asked (Codex: between three and four).
@@ -409,6 +436,11 @@ do {
     ready = built()
     if ready { break }
     let waited = Date().timeIntervalSince(startedAt), filled = size(root()) >= 40
+    if !filled && waited >= 0.6 && mayWake {
+      mayWake = false
+      wakeBackgroundPage(built)
+      continue
+    }
     if (filled && waited >= 1.2) || waited >= (filled ? patience : emptyPatience) { break }
     usleep(100_000); stale()
   }

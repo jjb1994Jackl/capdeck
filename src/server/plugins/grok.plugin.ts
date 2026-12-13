@@ -99,7 +99,11 @@ export const setup: PluginSetup = ({ registerEngine }) => {
     prefix: 'GB',
     capabilities: { send: true, create: false, models: false, reasoning: false, permissions: false, interrupt: true, desktopInterrupt: true, passiveActivity: true, desktopQueue: false },
     look: { userTime: false, replyTime: 'none' },
-    list: () => refreshCatalog(false),
+    keepWarm: () => grokDesktop.keepWarm(),
+    list: () => {
+      grokDesktop.keepWarm();
+      return refreshCatalog();
+    },
     models: () => [],
     usage: () => grokDesktop.usage(),
     status: async () => {
